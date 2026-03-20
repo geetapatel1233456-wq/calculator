@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Attendance App</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #f5f6f8;
+  text-align: center;
+}
+
+.container {
+  padding: 20px;
+}
+
+input {
+  padding: 10px;
+  margin: 5px;
+  width: 80%;
+}
+
+button {
+  padding: 10px;
+  margin-top: 10px;
+  width: 85%;
+  background: #007bff;
+  color: white;
+  border: none;
+}
+
+.card {
+  background: white;
+  margin: 10px;
+  padding: 15px;
+  border-radius: 10px;
+}
+
+.hidden {
+  display: none;
+}
+
+.circle {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="container">
+  <h2>Student Login</h2>
+  <input id="name" placeholder="Enter Name"><br>
+  <button onclick="login()">Login</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="container hidden">
+
+  <h2 id="welcome"></h2>
+
+  <div class="card">
+    <h3>Theory</h3>
+    <input id="t_total" placeholder="Total Classes">
+    <input id="t_attend" placeholder="Attended">
+  </div>
+
+  <div class="card">
+    <h3>Practical</h3>
+    <input id="p_total" placeholder="Total Classes">
+    <input id="p_attend" placeholder="Attended">
+  </div>
+
+  <button onclick="calculate()">Calculate</button>
+
+  <div class="card">
+    <h3>Results</h3>
+    <div id="theory" class="circle">0%</div>
+    <p>Theory</p>
+
+    <div id="practical" class="circle">0%</div>
+    <p>Practical</p>
+
+    <div id="overall" class="circle">0%</div>
+    <p>Overall</p>
+  </div>
+
+</div>
+
+<script>
+// LOGIN
+function login() {
+  let name = document.getElementById("name").value;
+  if (!name) return alert("Enter name");
+
+  localStorage.setItem("user", name);
+
+  document.getElementById("loginPage").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+
+  showWelcome();
+}
+
+// SHOW WELCOME
+function showWelcome() {
+  let name = localStorage.getItem("user");
+  let hour = new Date().getHours();
+  let greet = "Good Morning";
+
+  if (hour >= 12 && hour < 17) greet = "Good Afternoon";
+  else if (hour >= 17) greet = "Good Evening";
+
+  document.getElementById("welcome").innerText = greet + " " + name;
+}
+
+// COLOR FUNCTION
+function getColor(p) {
+  if (p >= 75) return "green";
+  if (p >= 50) return "orange";
+  return "red";
+}
+
+// CALCULATE
+function calculate() {
+  let t_total = +document.getElementById("t_total").value;
+  let t_attend = +document.getElementById("t_attend").value;
+
+  let p_total = +document.getElementById("p_total").value;
+  let p_attend = +document.getElementById("p_attend").value;
+
+  if (!t_total || !t_attend || !p_total || !p_attend) {
+    alert("Fill all fields");
+    return;
+  }
+
+  let theory = (t_attend / t_total) * 100;
+  let practical = (p_attend / p_total) * 100;
+  let overall = ((t_attend + p_attend) / (t_total + p_total)) * 100;
+
+  document.getElementById("theory").innerText = theory.toFixed(1) + "%";
+  document.getElementById("practical").innerText = practical.toFixed(1) + "%";
+  document.getElementById("overall").innerText = overall.toFixed(1) + "%";
+
+  document.getElementById("theory").style.background = getColor(theory);
+  document.getElementById("practical").style.background = getColor(practical);
+  document.getElementById("overall").style.background = getColor(overall);
+}
+
+// AUTO LOGIN
+window.onload = function() {
+  if (localStorage.getItem("user")) {
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+    showWelcome();
+  }
+}
+</script>
+
+</body>
+</html>
